@@ -1234,7 +1234,8 @@ sub vcl_backend_error {
     #     avoid serialization (zero TTL will be used if the waiting list is
     #     empty, but positive if there are other clients waiting). However it's
     #     better to be more explicit about this because the default behavior is
-    #     slightly dark.
+    #     slightly dark. See:
+    #       - https://github.com/varnishcache/varnish-cache/issues/3024.
     #
     #   - We include a marker header in order to convert this dummy object
     #     in a user friendly error page during 'vcl_synth'.
