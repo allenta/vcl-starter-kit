@@ -1,7 +1,7 @@
 FROM ubuntu:resolute-20260421
 
 ENV VARNISH_VERSION=6.0.18r9-1~resolute
-ENV GO_VERSION=1.27.1
+ENV GO_VERSION=1.27.4
 
 ENV PATH=$PATH:/usr/local/go/bin
 
