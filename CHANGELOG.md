@@ -1,4 +1,4 @@
-- ?
+- 2026.11.0 (2026-11-30):
     + Upgrade to Varnish Enterprise 6.0.18r9.
     + Upgrade to Go 1.27.4.
     + Sync with built-in VCL changes in Varnish Enterprise 6.0.18r5.
