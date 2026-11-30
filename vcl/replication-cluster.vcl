@@ -61,6 +61,7 @@ sub vcl_init {
     cluster_opts.set("token", "s3cr3t"); # TODO: change me!
     cluster_opts.set("fallback", "0");
     cluster_opts.set("primaries", "1");
+    cluster_opts.set("sharding", "0");
     cluster_opts.set("trace", "true"); # Clean up handled by debug mode.
 }
 
@@ -97,6 +98,11 @@ sub vcl_backend_response {
     # # Decide storage sharding strategy: full replication (default) vs. full
     # # sharding vs. partial sharding. With the following logic objects will be
     # # ephemeral on all but the primary node (i.e., full sharding).
+    # # Beware since Varnish Enterprise 6.0.18r9 this is not needed anymore: the
+    # # 'sharding' option already handles this for you:
+    # #   - 0 (full replication): all objects persisted on all nodes.
+    # #   - 1 (full sharding): each object persisted on one node.
+    # #   - N (partial sharding): each object persisted on N nodes.
     # if (bereq.backend == cluster.backend() && !cluster.self_is_next(1)) {
     #     mse4.set_storage(EPHEMERAL);
     # }
