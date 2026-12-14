@@ -1,5 +1,23 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
+
+"""
+Echo backend for local testing: answers any HTTP method with 200 and a plain
+text body echoing the request line, headers and body. GET and QUERY responses
+are cacheable, except for '/foo/*' paths.
+
+Usage:
+
+    ./run-echo-backend.py --help
+    ./run-echo-backend.py --host 127.0.0.1 --port 8000
+
+Formatting (no project config needed, ruff defaults apply):
+
+    uvx --quiet ruff format run-echo-backend.py
+"""
 
 import argparse
 import http.server

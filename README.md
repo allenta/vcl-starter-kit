@@ -221,6 +221,8 @@ It's totally normal to have slightly different VCL configs for each environment.
 If you're up for a bit more work, you could even have a **single VCL configuration that works for all environments by using context about the environment and some VCL logic to handle the differences**. Depending on your setup, that extra effort might be worth it! The [example Ansible playbook](extras/ansible/vcl-deployment-playbook.yml) shows how you can whip up a [`environment.vcl`](vcl/environment.vcl) file on the fly with environment-specific details: super handy to have a single VCL configuration that adapts to each environment.
 
 Out of the box, **VCLSKi already showcases this approach by using the `environment` kvstore object to decide how to adapt the only backend in the configuration based on the environment**.
+
+**VCLSKi also comes with [a small Python utility](extras/manage-controller.py) that makes Varnish Controller easier to work with, including its quirks, and can generate `environment.vcl` files.** It covers the common workflows: Git-based automatic deployments, plus traditional automatic and manual deployments.
 </details>
 
 <details>
