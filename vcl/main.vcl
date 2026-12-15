@@ -141,7 +141,6 @@ vcl 4.1;
 import accounting;
 import activedns;
 import blob;
-import bodyaccess;
 import cookieplus;
 import digest;
 import headerplus;
@@ -155,6 +154,7 @@ import str;
 import udo;
 import urlplus;
 import utils;
+import xbody;
 import ykey;
 
 # The location of the following 'vcl_recv' & 'vcl_backend_fetch' subroutines
@@ -564,10 +564,10 @@ sub backend_fetch_clean_bereq_headers {
             request.set("X-Varnish-Debug", "0");
         }
 
-        if (bereq.http.X-Varnish-Bodyaccess-Method) {
+        if (bereq.http.X-Varnish-Cached-Request-Body-Method) {
             request.set(
-                "X-Varnish-Bodyaccess-Method",
-                bereq.http.X-Varnish-Bodyaccess-Method);
+                "X-Varnish-Cached-Request-Body-Method",
+                bereq.http.X-Varnish-Cached-Request-Body-Method);
         }
 
         headerplus.init(bereq);
@@ -586,8 +586,8 @@ sub vcl_backend_fetch {
 
     # Ensure the backend gets the right method when caching QUERY, PUT & POST
     # requests.
-    if (request.contains("X-Varnish-Bodyaccess-Method")) {
-        set bereq.method = request.get("X-Varnish-Bodyaccess-Method");
+    if (request.contains("X-Varnish-Cached-Request-Body-Method")) {
+        set bereq.method = request.get("X-Varnish-Cached-Request-Body-Method");
     }
 }
 
@@ -851,7 +851,9 @@ sub vcl_recv {
     # Get ready to cache QUERY, PUT & POST requests.
     if (req.method == "QUERY" || req.method == "PUT" || req.method == "POST") {
         if (std.cache_req_body(std.bytes(config.get(req.http.X-Varnish-Route + ":max-cacheable-body-size"), 32KB))) {
-            set req.http.X-Varnish-Bodyaccess-Method = req.method;
+            set req.http.X-Varnish-Cached-Request-Body-Method = req.method;
+            set req.http.X-Varnish-Cached-Request-Body-Hash = blob.encode(
+                BASE64URLNOPAD, blob=xbody.get_req_body_hash(sha256));
         } else {
             # If the body is larger than size or cannot be read, nothing is
             # cached and the request fails: when 'vcl_recv' completes, the
@@ -885,11 +887,11 @@ sub vcl_hash {
     #     extracted from incoming cookies.
     #   - Cacheable PUT request for URL X without 'hash_data()' executions in
     #     its route-specific 'vcl_hash' and a 'foo' body.
-    if (req.http.X-Varnish-Bodyaccess-Method) {
-        hash_data(req.http.X-Varnish-Bodyaccess-Method);
-        bodyaccess.hash_req_body();
+    if (req.http.X-Varnish-Cached-Request-Body-Method) {
+        hash_data(req.http.X-Varnish-Cached-Request-Body-Method);
+        hash_data(req.http.X-Varnish-Cached-Request-Body-Hash);
         set req.http.X-Varnish-Debug-Hash-Data = req.http.X-Varnish-Debug-Hash-Data +
-            "[body:" + req.http.X-Varnish-Bodyaccess-Method + "]";
+            "[body:" + req.http.X-Varnish-Cached-Request-Body-Method + ":" + req.http.X-Varnish-Cached-Request-Body-Hash + "]";
     } else {
         hash_data("");
         hash_data("");

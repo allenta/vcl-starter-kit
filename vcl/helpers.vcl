@@ -43,7 +43,7 @@ sub deliver_client_response {
 #
 # Input:
 #   - request.get("X-Varnish-Route")
-#   - request.get("X-Varnish-Bodyaccess-Method") (optional)
+#   - request.get("X-Varnish-Cached-Request-Body-Method") (optional)
 #
 sub save_backend_request {
     # We got a broken response from the backend (i.e., 'vcl_backend_response'), or
@@ -54,7 +54,7 @@ sub save_backend_request {
     # etc.) this will jump to 'vcl_backend_fetch' and won't return. Beware non
     # idempotent methods are only retried if not explicitly tagged as uncacheable
     # during 'vcl_recv'.
-    if (request.contains("X-Varnish-Bodyaccess-Method") ||
+    if (request.contains("X-Varnish-Cached-Request-Body-Method") ||
         (bereq.method != "PUT" && bereq.method != "POST")) {
         if (std.healthy(bereq.backend) &&
             bereq.retries < std.integer(config.get(request.get("X-Varnish-Route") + ":max-retries"), param.max_retries)) {
