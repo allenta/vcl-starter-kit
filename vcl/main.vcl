@@ -850,13 +850,18 @@ sub vcl_recv {
 
     # Get ready to cache QUERY, PUT & POST requests.
     if (req.method == "QUERY" || req.method == "PUT" || req.method == "POST") {
-        std.cache_req_body(std.bytes(config.get(req.http.X-Varnish-Route + ":max-cacheable-body-size"), 32KB));
-        if (bodyaccess.len_req_body() == -1) {
-            # TODO: consider handling this case as an uncacheable request: set
-            # 'req.http.X-Varnish-Uncacheable' + pass.
-            return (synth(413, "Request body size exceeds the caching limit"));
-        } else {
+        if (std.cache_req_body(std.bytes(config.get(req.http.X-Varnish-Route + ":max-cacheable-body-size"), 32KB))) {
             set req.http.X-Varnish-Bodyaccess-Method = req.method;
+        } else {
+            # If the body is larger than size or cannot be read, nothing is
+            # cached and the request fails: when 'vcl_recv' completes, the
+            # client gets a minimal 400 response (regardless of the return
+            # statement in 'vcl_recv'), and 'vcl_synth' is not called. In this
+            # case the 'false' return value cannnot be used to recover from
+            # the failure (e.g., returning a custom synth response or handling
+            # the request as uncacheable). The following status code and reason
+            # never reaches the client; it just finished 'vcl_recv' earlier.
+            return (synth(413, "Request body size exceeds the caching limit"));
         }
     }
 

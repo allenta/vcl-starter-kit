@@ -1,6 +1,7 @@
 - ?
     + Upgrade to Varnish Enterprise 6.0.18r10.
     + Add a reference to `std.pairsort()`, available since 6.0.18r10, as a method for `Cookie` normalization when whitelisted cookies are used for caching key generation (through `req.http.X-Varnish-Hash-Extra` or directly using `hash_data()`).
+    + Stop using `bodyaccess.len_req_body()` check after calling `std.cache_req_body()`, documenting error conditions caching request bodies are unrecoverable.
 
 - 2026.11.0 (2026-11-30):
     + Upgrade to Varnish Enterprise 6.0.18r9.
