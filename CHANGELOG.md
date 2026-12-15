@@ -1,3 +1,6 @@
+- ?
+    + Upgrade to Varnish Enterprise 6.0.18r10.
+
 - 2026.11.0 (2026-11-30):
     + Upgrade to Varnish Enterprise 6.0.18r9.
     + Upgrade to Go 1.27.4.
