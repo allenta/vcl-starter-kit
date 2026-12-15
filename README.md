@@ -211,6 +211,8 @@ If you want to deploy one server at a time and get a confirmation prompt before 
   - `prompt` (default: `true`): ask for confirmation before copying VCL to `/etc/varnish/vcl/`.
 
 Quick reminders: (1) set `--user` to your username; (2) use `--limit` to make sure you're targeting the right servers in `hosts.yml`; (3) use `--check` to do a dry run if you're not sure; and (4) if your Varnish servers don't have passwordless sudo, you'll need `--ask-become-pass`.
+
+**VCLSKi also comes with [a small Python utility](extras/manage-controller.py) that makes Varnish Controller easier to work with, including its quirks, and can generate dynamic `environment.vcl` files.** It covers the common workflows: Git-based automatic deployments, plus traditional automatic and manual deployments.
 </details>
 
 <details>
@@ -221,8 +223,6 @@ It's totally normal to have slightly different VCL configs for each environment.
 If you're up for a bit more work, you could even have a **single VCL configuration that works for all environments by using context about the environment and some VCL logic to handle the differences**. Depending on your setup, that extra effort might be worth it! The [example Ansible playbook](extras/ansible/vcl-deployment-playbook.yml) shows how you can whip up a [`environment.vcl`](vcl/environment.vcl) file on the fly with environment-specific details: super handy to have a single VCL configuration that adapts to each environment.
 
 Out of the box, **VCLSKi already showcases this approach by using the `environment` kvstore object to decide how to adapt the only backend in the configuration based on the environment**.
-
-**VCLSKi also comes with [a small Python utility](extras/manage-controller.py) that makes Varnish Controller easier to work with, including its quirks, and can generate `environment.vcl` files.** It covers the common workflows: Git-based automatic deployments, plus traditional automatic and manual deployments.
 </details>
 
 <details>
