@@ -44,9 +44,9 @@ sub vcl_recv {
         #   - Override URL or 'Host' header values used for caching key generation
         #     (i.e., 'req.http.X-Varnish-Hash-Url' and 'req.http.X-Varnish-Hash-Host'
         #     headers).
-        #   - Include additional input (e.g., normalized cookie values) for the
-        #     caching key generation (i.e., 'req.http.X-Varnish-Hash-Extra'
-        #     header).
+        #   - Include additional input (e.g., normalized cookie values using
+        #     std.pairsort()) for the caching key generation (i.e.,
+        #     'req.http.X-Varnish-Hash-Extra' header).
         #   - Add access control logic or security barriers.
         #   - Execute HTTP redirections (i.e., synth codes 701 & 702) or rewrite &
         #     restart the request.
